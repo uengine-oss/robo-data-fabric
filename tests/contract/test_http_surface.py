@@ -20,6 +20,7 @@ def test_data_fabric_surface_only_exposes_connection_and_real_data_access() -> N
         "/api/datasources", "/api/datasources/test-connection", "/api/datasources/{name}/health",
         "/api/datasources/{name}/tables", "/api/datasources/{name}/tables/{table}/schema",
         "/api/datasources/{name}/tables/{table}/sample", "/api/query", "/api/query/status",
+        "/api/datasources/{name}/object-resolution-context",
     }
     assert not (paths & removed), f"dead Data Fabric endpoints remain: {sorted(paths & removed)}"
     assert required <= paths, f"required endpoints missing: {sorted(required - paths)}"

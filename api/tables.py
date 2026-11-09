@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from .graph_connection import apply_neo4j_override
 from mindsdb.transport import mindsdb_gateway
 from registry.datasources import datasource_registry
+from contracts.object_resolution import ObjectResolutionRequest, ObjectResolutionResponse
+from mindsdb.object_resolution import resolve_object_context
 
 router = APIRouter(
     prefix="/datasources", tags=["Data Sources"],
@@ -50,3 +52,20 @@ async def get_sample_data(name: str, table: str, limit: int = Query(10, ge=1, le
     if result["type"] == "error":
         raise HTTPException(status_code=400, detail="샘플 데이터 조회에 실패했습니다.")
     return {"columns": result["columns"], "data": result["data"], "total_rows": result["row_count"]}
+
+
+@router.post("/{name}/object-resolution-context", response_model=ObjectResolutionResponse)
+async def resolve_datasource_objects(name: str, body: ObjectResolutionRequest) -> dict[str, Any]:
+    """Resolve only referenced objects and sample only exact confirmed matches (spec 006)."""
+    await _require_datasource(name)
+    try:
+        return await resolve_object_context(
+            mindsdb_gateway,
+            name,
+            body.references,
+            sample_limit=body.sample_limit,
+            concurrency=body.concurrency,
+        )
+    except RuntimeError as exc:
+        logger.error("Datasource object resolution failed", extra={"connector_name": name})
+        raise HTTPException(status_code=502, detail="객체 메타데이터 해소에 실패했습니다.") from exc
