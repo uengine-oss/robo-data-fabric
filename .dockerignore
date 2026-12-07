@@ -33,3 +33,7 @@ docker-compose*.yml
 
 # Logs
 *.log
+
+# 개발 문서 · 시험 — 이미지에 싣지 않는다(2026-12-07 점검: specs/ 의 장부 스크립트가 실려 있었다)
+specs/
+tests/

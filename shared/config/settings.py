@@ -44,7 +44,7 @@ def _strict_bool(name: str, default: bool) -> bool:
 
 @dataclass(frozen=True)
 class FabricSettings:
-    host: str = os.getenv("DATA_FABRIC_HOST", "0.0.0.0")
+    host: str = os.getenv("DATA_FABRIC_HOST", "0.0.0.0")  # nosec B104 # 컨테이너 안에서만 듣는다 · 밖은 게이트웨이만 연다
     port: int = _bounded_int("DATA_FABRIC_PORT", 8404, 1, 65535)
     cors_origins: tuple[str, ...] = _origins()
     query_timeout_seconds: float = _bounded_float(
