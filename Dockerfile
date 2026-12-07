@@ -42,12 +42,12 @@ WORKDIR /app
 RUN pip install --no-cache-dir --upgrade 'setuptools>=84.0.0'
 
 # 의존성 설치
-COPY requirements.txt .
+COPY requirements.txt requirements.lock ./
 # ⚠ **다 깔았으면 `pip` 자신을 걷어낸다** (2026-10-22 실측).
 # pip 는 `pip/_vendor/` 에 `urllib3`·`msgpack`·`setuptools` 사본을 들고 다니고
 # 검사기가 그것까지 센다. 이 컨테이너는 uvicorn 만 띄우므로 런타임에 pip 가
 # 필요 없다 — 없는 것을 안 싣는 것이 가장 확실하다.
-RUN pip install --no-cache-dir -r requirements.txt \
+RUN pip install --no-cache-dir -r requirements.txt -c requirements.lock \
     && pip uninstall -y pip wheel \
     && rm -rf /root/.cache
 
